@@ -1,0 +1,109 @@
+local Player = game:GetService("Players").LocalPlayer
+local CurrentRig = Player.Character
+
+local function CreatePart(name, parent, weld, offset) 
+  local Part = Instance.new("Part")
+  Part.Name = name
+  Part.Massless = true
+  Part.Anchored = false
+  Part.CanCollide = false
+  Part.CanTouch = false
+  Part.CanQuery = false
+
+  if weld then
+    local Weld = Instance.new("Weld")
+    Weld.C0 = offset or CFrame.new(0, 0, 0) 
+    Weld.Part0 = Part
+    Weld.Part1 = weld
+    Weld.Parent = Part
+  end
+
+  Part.Parent = parent
+  return Part
+end
+
+local function Accs(AccsName, parent, Mesh, Texture, Scale, CF, Welded, Angle) 
+  Scale = Scale or Vector3.new(1, 1, 1)
+  Angle = Angle or CFrame.identity
+  CF = CF or CFrame.identity
+
+  local var_2 = CreatePart(AccsName, parent) 
+  var_2.Size = Vector3.new(1, 1, 1)
+
+  local var_3 = Instance.new("SpecialMesh") 
+  var_3.Name = "Mesh"
+  var_3.MeshId = Mesh
+  var_3.TextureId = Texture
+  var_3.Scale = Scale
+  var_3.Parent = var_2
+
+  local var_4 = Instance.new("Weld") 
+  var_4.C0 = CF * Angle
+  var_4.Part0 = var_2
+  var_4.Part1 = Welded
+  var_4.Parent = var_2
+
+  return var_2
+end
+
+local function Cloth(Id1, Id2, Id3, Parent)
+  if Id1 ~= nil then
+    local S = Instance.new("Shirt", Parent)
+    S.ShirtTemplate = Id1
+  end
+  if Id2 ~= nil then
+    local P = Instance.new("Pants", Parent) 
+    P.PantsTemplate = Id2
+  end
+  if Id3 ~= nil then
+    local SG = Instance.new("ShirtGraphic", Parent)
+    SG.Graphic = Id3
+  end
+end
+
+local function D(...)
+  for _, v in ipairs({...}) do
+    v:Destroy() 
+  end
+end
+
+local Invis = require(game:GetService("ReplicatedStorage").Modules.Schematics.StatusEffects.Invisibility)
+
+Invis.Removed = function(v)
+  if v.Character.Name == "007n7" and v.Character:GetAttribute("SkinName") == "" then
+    v.Character.Head.Color = Color3.new()
+  end
+end
+
+local function DoMorph(P, Name, SN)
+  local t = SN or ""
+
+  if P.Name == Name and P:GetAttribute("SkinName") == t then
+    for _, v in {"Head", "Torso", "Right Leg", "Left Leg", "Right Arm", "Left Arm"} do
+      local limb = P[v]
+      limb.Transparency = 0
+    end
+    D(P.BurgerBob, P.Headstack, P.TheThing, P.ExpressionHolder)
+    Cloth("http://www.roblox.com/asset/?id=130835243562149", "http://www.roblox.com/asset/?id=113445409859034", nil, P)
+
+    local F = Instance.new("CharacterMesh", P)
+    F.MeshId = 48112070
+    F.BodyPart = Enum.BodyPart.Torso
+
+    P.Head.Color = Color3.new()
+
+    P.Head.Mesh.MeshId = "rbxassetid://115787636156320"
+    P.Head.Mesh.TextureId = "rbxassetid://133052638739779"
+    P.Head.Mesh.Scale = Vector3.new(1, 1, 1)
+
+    local OG = Accs("OnyxGlasses", P, "rbxassetid://17231998415", "rbxassetid://17231996074", nil, CFrame.new(0, 0.420, 0.310), P.Head, nil)
+    local OE = Accs("OnyxEyes", P, "rbxassetid://14230630394", "http://www.roblox.com/asset/?id=14204846925", nil, CFrame.new(0.528, 0.052, 0), P.Head, CFrame.Angles(0, math.pi/2, 0))
+    local OH = Accs("OnyxHair", P, "rbxassetid://85192280359322", "rbxassetid://17496321320", nil, CFrame.new(0.016, 0.573, -0.077), P.Head, nil)
+    local OF = Accs("OnyxFluff", P, "rbxassetid://13870782523", "http://www.roblox.com/asset/?id=13870747099", nil, CFrame.new(0, 0.264, 0.298), P.Head, nil)
+    local OS = Accs("OnyxSparkles", P, "rbxassetid://13894374107", "http://www.roblox.com/asset/?id=13893189533", nil, CFrame.new(0.024, -0.120, 0.644), P.Head, nil)
+    local OT = Accs("OnyxTail", P, "rbxassetid://94989522093874", "rbxassetid://91779713206193", nil, CFrame.new(-0.036, -0.694, -1.820), P.Torso)
+  end
+end
+Player.CharacterAdded:Connect(function(v)
+  DoMorph(v, "007n7")
+end)
